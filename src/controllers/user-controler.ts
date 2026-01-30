@@ -4,6 +4,8 @@ import {
   loginUserService,
   register,
 } from "../services/user-service";
+import { error } from "node:console";
+import { generateToken } from "../services/jwt-service";
 
 export async function registerController(req: Request, res: Response) {
   try {
@@ -12,7 +14,8 @@ export async function registerController(req: Request, res: Response) {
       password: string;
     };
     const user = await register(username, password);
-    res.json(user);
+    const token = generateToken(user.id, user.username);
+    res.json({ user, token });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
@@ -28,6 +31,7 @@ export function pingController(req: Request, res: Response) {
 }
 
 export async function loginController(req: Request, res: Response) {
+  /* basic auth
   try {
     const { username, password } = req.body as {
       username: string;
@@ -35,6 +39,20 @@ export async function loginController(req: Request, res: Response) {
     };
     const loginUser = await loginUserService(username, password);
     res.json(loginUser);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+  */
+
+  //jwt token
+  try {
+    const { username, password } = req.body as {
+      username: string;
+      password: string;
+    };
+    const user = await loginUserService(username, password);
+    const token = generateToken(user.id, user.username);
+    res.json({ user, token });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }

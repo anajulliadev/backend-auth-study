@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { listUsers } from "../models/user-model";
 import { loginUserService } from "../services/user-service";
+import { verify } from "node:crypto";
+import { verifyToken } from "../services/jwt-service";
 
 export const authMiddleware = {
   //basic auth example
@@ -28,5 +30,24 @@ export const authMiddleware = {
     } else {
       res.status(401).json({ error: "não autorizado" });
     }
+  },
+
+  //jwt auth example
+  private2: (req: Request, res: Response, next: NextFunction) => {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "token não fornecido" });
+    }
+
+    const decoded = verifyToken(token);
+
+    if (!decoded) {
+      return res.status(401).json({ error: "token inválido" });
+    }
+
+    (req as any).user = decoded;
+
+    next();
   },
 };
